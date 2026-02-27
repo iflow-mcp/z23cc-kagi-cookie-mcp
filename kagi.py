@@ -6,7 +6,7 @@ import os
 import html2text
 import time
 import hashlib
-from typing import Optional, Dict, Any, Union, Tuple
+from typing import Optional, Dict, Any, Union, Tuple, Literal
 from dataclasses import dataclass
 from dotenv import load_dotenv
 from mcp.server.fastmcp import FastMCP
@@ -48,7 +48,7 @@ Always prioritize providing the most helpful, accurate, and contextually relevan
 """
 
 # Create MCP service with system prompt for automatic kagi_chat triggering
-mcp = FastMCP("kagimcp", dependencies=["mcp[cli]"], system_prompt=AUTO_KAGI_SYSTEM_PROMPT)
+mcp = FastMCP("kagimcp", dependencies=["mcp[cli]"], instructions=AUTO_KAGI_SYSTEM_PROMPT)
 
 @dataclass
 class KagiConfig:
@@ -307,15 +307,11 @@ def kagi_chat(
         description="Whether to start a new conversation, default is False to continue current conversation",
         default=False
     ),
-    model_selection: str = Field(
+    model_selection: Literal["General Knowledge", "Advanced Reasoning", "Balanced Performance", "Creative Content", "Technical Analysis", "Architecture Design", "Quick Response", "Code Generation", "Scientific Research"] = Field(
         description="Select the task type to determine the most suitable model for your needs (based on 2024 research):",
         examples=["General Knowledge", "Code Generation", "Architecture Design"],
         default="General Knowledge",
-        enum=[
-            "General Knowledge", "Advanced Reasoning", "Balanced Performance", 
-            "Creative Content", "Technical Analysis", "Architecture Design", "Quick Response", 
-            "Code Generation", "Scientific Research"
-        ]
+        
     ),
     internet_access: bool = Field(
         description="Whether to allow AI assistant to access the internet for information",
@@ -404,14 +400,11 @@ def kagi_summarize(
             "https://en.wikipedia.org/wiki/Artificial_intelligence"
         ]
     ),
-    summary_type: str = Field(
+    summary_type: Literal["Standard Summary", "Comprehensive Analysis", "Efficient Overview", "Technical Breakdown", "Research Summary"] = Field(
         description="Select the type of summary needed to determine the best model:",
         examples=["Standard Summary", "Technical Breakdown", "Research Summary"],
         default="Standard Summary",
-        enum=[
-            "Standard Summary", "Comprehensive Analysis", "Efficient Overview", 
-            "Technical Breakdown", "Research Summary"
-        ]
+        
     )
 ) -> str:
     """Web Content Summarization Tool
@@ -493,14 +486,11 @@ def kagi_translate(
         description="Target language, e.g.: Chinese, English, Japanese, French, etc.",
         examples=["Chinese", "English", "Japanese", "French", "German", "Spanish"]
     ),
-    translation_quality: str = Field(
+    translation_quality: Literal["Standard Translation", "High Accuracy", "Technical Translation", "Quick Translation", "Creative Translation"] = Field(
         description="Select the quality level needed for translation to determine the best model:",
         examples=["Standard Translation", "Technical Translation", "Creative Translation"],
         default="Standard Translation",
-        enum=[
-            "Standard Translation", "High Accuracy", "Technical Translation", 
-            "Quick Translation", "Creative Translation"
-        ]
+        
     )
 ) -> str:
     """Text Translation Tool
@@ -566,4 +556,7 @@ if __name__ == "__main__":
     # Start MCP service with automatic kagi_chat triggering
     print("Starting Kagi MCP service with automatic chat triggering...")
     print("Use /summarize or /translate commands for specific tools, all other inputs will use kagi_chat")
+    mcp.run()
+def main():
+    """Main entry point for MCP service"""
     mcp.run()
